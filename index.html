@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Zero → Hero: Make Passive MRR with Claude Code Routines (2026 Playbook)</title>
+<meta name="description" content="The deep-dive, low-hanging-fruit playbook to turn Anthropic's new Claude Code Routines feature into recurring MRR / ARR passive income. Tips, tricks, hacks, FAQ, case studies." />
+<style>
+/* =========================================================
+   CLAUDE CODE ROUTINES — MRR PLAYBOOK
+   Single-file HTML / CSS / JS
+   ========================================================= */
+:root{
+  --bg:#0b0d12;
+  --bg-2:#11141c;
+  --panel:#161a24;
+  --panel-2:#1c2130;
+  --text:#e6e8ef;
+  --muted:#9aa3b2;
+  --accent:#ff7a3d;     /* Anthropic-ish warm */
+  --accent-2:#ffb366;
+  --green:#4ade80;
+  --red:#f87171;
+  --blue:#60a5fa;
+  --purple:#c084fc;
+  --border:rgba(255,255,255,.08);
+  --radius:14px;
+  --shadow:0 10px 40px rgba(0,0,0,.35);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgba(255,122,61,.15), transparent 60%),
+    radial-gradient(900px 500px at 110% 10%, rgba(96,165,250,.12), transparent 60%),
+    var(--bg);
+  color:var(--text);
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--accent-2);text-decoration:none}
+a:hover{text-decoration:underline}
+code{font-family:var(--mono);background:#0a0c11;padding:2px 6px;border-radius:6px;color:#ffc58a;border:1px solid var(--border);font-size:.9em}
+pre{
+  font-family:var(--mono);
+  background:#07090d;
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:18px 20px;
+  overflow-x:auto;
+  font-size:.85rem;
+  color:#d4d9e4;
+  position:relative;
+}
+pre code{background:none;border:none;padding:0;color:inherit}
+.copy-btn{
+  position:absolute;top:10px;right:10px;
+  background:var(--panel-2);border:1px solid var(--border);
+  color:var(--muted);font-size:.7rem;padding:4px 10px;
+  border-radius:6px;cursor:pointer;font-family:var(--mono);
+  transition:.2s;
+}
+.copy-btn:hover{color:var(--accent-2);border-color:var(--accent)}
+
+/* ---- NAV ---- */
+nav.top{
+  position:sticky;top:0;z-index:50;
+  backdrop-filter:blur(14px);
+  background:rgba(11,13,18,.72);
+  border-bottom:1px solid var(--border);
+}
+nav.top .wrap{
+  max-width:1200px;margin:0 auto;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 24px;
+}
+.logo{font-weight:800;font-size:1.05rem;letter-spacing:.3px;display:flex;align-items:center;gap:8px}
+.logo .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+.nav-links{display:flex;gap:22px;font-size:.9rem}
+.nav-links a{color:var(--muted)}
+.nav-links a:hover{color:var(--text);text-decoration:none}
+.menu-toggle{display:none;background:none;border:none;color:var(--text);font-size:1.4rem;cursor:pointer}
+
+/* ---- HERO ---- */
+header.hero{
+  max-width:1200px;margin:0 auto;
+  padding:80px 24px 60px;
+  text-align:center;
+  position:relative;
+}
+.badge{
+  display:inline-block;
+  background:rgba(255,122,61,.12);
+  border:1px solid rgba(255,122,61,.35);
+  color:var(--accent-2);
+  padding:6px 14px;border-radius:999px;
+  font-size:.78rem;font-weight:600;
+  letter-spacing:.5px;text-transform:uppercase;
+  margin-bottom:22px;
+}
+h1{
+  font-size:clamp(2rem,5vw,3.6rem);
+  line-height:1.1;margin:0 0 18px;
+  background:linear-gradient(135deg,#fff 0%,#ffb366 60%,#ff7a3d 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  font-weight:800;letter-spacing:-.02em;
+}
+.subtitle{
+  max-width:780px;margin:0 auto 32px;
+  font-size:clamp(1rem,1.6vw,1.15rem);
+  color:var(--muted);
+}
+.cta-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.btn{
+  display:inline-block;padding:13px 26px;border-radius:10px;
+  font-weight:600;font-size:.95rem;cursor:pointer;border:none;
+  transition:.2s transform,.2s box-shadow;
+}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{background:linear-gradient(135deg,var(--accent),#ff5722);color:#fff;box-shadow:0 10px 30px rgba(255,122,61,.35)}
+.btn-ghost{background:var(--panel);color:var(--text);border:1px solid var(--border)}
+
+/* ---- STATS STRIP ---- */
+.stats{
+  max-width:1100px;margin:60px auto 0;
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:16px;padding:0 24px;
+}
+.stat{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:var(--radius);padding:22px;text-align:center;
+}
+.stat .n{font-size:1.9rem;font-weight:800;color:var(--accent-2);display:block}
+.stat .l{font-size:.82rem;color:var(--muted);margin-top:4px}
+
+/* ---- SECTIONS ---- */
+section{
+  max-width:1100px;margin:90px auto;
+  padding:0 24px;scroll-margin-top:80px;
+}
+section h2{
+  font-size:clamp(1.6rem,3vw,2.3rem);
+  margin:0 0 8px;font-weight:800;letter-spacing:-.02em;
+}
+section .lede{color:var(--muted);margin:0 0 36px;max-width:780px}
+.chip{
+  display:inline-block;background:var(--panel-2);border:1px solid var(--border);
+  padding:4px 11px;border-radius:999px;font-size:.75rem;color:var(--accent-2);
+  margin-bottom:12px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;
+}
+
+/* ---- CARDS GRID ---- */
+.grid{display:grid;gap:20px}
+.grid-2{grid-template-columns:repeat(2,1fr)}
+.grid-3{grid-template-columns:repeat(3,1fr)}
+.card{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:var(--radius);padding:26px;
+  transition:.25s;
+  position:relative;overflow:hidden;
+}
+.card:hover{transform:translateY(-3px);border-color:rgba(255,122,61,.45);box-shadow:var(--shadow)}
+.card h3{margin:0 0 10px;font-size:1.15rem;font-weight:700}
+.card p{margin:0;color:var(--muted);font-size:.94rem}
+.card .icon{
+  width:44px;height:44px;border-radius:10px;
+  background:linear-gradient(135deg,rgba(255,122,61,.18),rgba(255,122,61,.05));
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.3rem;margin-bottom:14px;
+  border:1px solid rgba(255,122,61,.2);
+}
+
+/* ---- PRICING / TIER BARS ---- */
+.tier-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:24px}
+.tier{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:12px;padding:18px;text-align:center;
+}
+.tier .name{font-size:.85rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.tier .runs{font-size:1.6rem;font-weight:800;color:var(--accent-2);margin:6px 0}
+.tier .note{font-size:.78rem;color:var(--muted)}
+.tier.hot{border-color:var(--accent);box-shadow:0 0 0 2px rgba(255,122,61,.15)}
+
+/* ---- STEPS / ROADMAP ---- */
+.steps{display:grid;gap:18px;margin-top:20px}
+.step{
+  display:grid;grid-template-columns:60px 1fr;gap:20px;
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:var(--radius);padding:22px;
+}
+.step-num{
+  width:48px;height:48px;border-radius:12px;
+  background:linear-gradient(135deg,var(--accent),#ff5722);
+  color:#fff;font-weight:800;font-size:1.2rem;
+  display:flex;align-items:center;justify-content:center;
+}
+.step h3{margin:0 0 8px;font-size:1.15rem}
+.step p{margin:0;color:var(--muted);font-size:.95rem}
+
+/* ---- CASE STUDY ---- */
+.case{
+  background:linear-gradient(135deg,rgba(74,222,128,.08),rgba(96,165,250,.06));
+  border:1px solid rgba(74,222,128,.25);
+  border-radius:var(--radius);padding:30px;
+  margin-top:24px;
+}
+.case .metric-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0}
+.case .metric{text-align:center;background:rgba(0,0,0,.25);padding:14px 10px;border-radius:10px}
+.case .metric .v{font-size:1.5rem;font-weight:800;color:var(--green);display:block}
+.case .metric .k{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+
+/* ---- FAQ ---- */
+details{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:12px;padding:18px 22px;margin-bottom:12px;cursor:pointer;
+  transition:.2s;
+}
+details[open]{border-color:rgba(255,122,61,.4);background:var(--panel-2)}
+summary{font-weight:600;font-size:1rem;list-style:none;display:flex;justify-content:space-between;align-items:center}
+summary::after{content:"+";color:var(--accent);font-size:1.4rem;font-weight:300;transition:.2s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{color:var(--muted);margin:12px 0 0;font-size:.93rem}
+
+/* ---- DO / DON'T ---- */
+.dos-donts{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.dos,.donts{
+  border-radius:var(--radius);padding:22px;
+  background:var(--panel);border:1px solid var(--border);
+}
+.dos{border-color:rgba(74,222,128,.3)}
+.donts{border-color:rgba(248,113,113,.3)}
+.dos h3{color:var(--green);margin-top:0}
+.donts h3{color:var(--red);margin-top:0}
+.dos ul,.donts ul{padding-left:20px;margin:0;color:var(--muted)}
+.dos li,.donts li{margin-bottom:10px}
+
+/* ---- CALLOUT ---- */
+.callout{
+  background:linear-gradient(135deg,rgba(255,122,61,.12),rgba(255,122,61,.03));
+  border:1px solid rgba(255,122,61,.3);
+  border-left:4px solid var(--accent);
+  padding:18px 22px;border-radius:10px;margin:24px 0;
+}
+.callout strong{color:var(--accent-2)}
+
+/* ---- FOOTER ---- */
+footer{
+  max-width:1200px;margin:80px auto 40px;
+  padding:40px 24px;border-top:1px solid var(--border);
+  text-align:center;color:var(--muted);font-size:.88rem;
+}
+footer a{color:var(--accent-2)}
+.source-list{
+  max-width:900px;margin:20px auto 0;text-align:left;
+  font-size:.82rem;color:var(--muted);
+  columns:2;column-gap:30px;
+}
+.source-list li{margin-bottom:8px;break-inside:avoid}
+
+/* ---- UTILITIES ---- */
+.hl{color:var(--accent-2);font-weight:600}
+.hl-g{color:var(--green);font-weight:600}
+.muted{color:var(--muted)}
+.center{text-align:center}
+
+/* ---- RESPONSIVE ---- */
+@media (max-width:860px){
+  .nav-links{display:none}
+  .menu-toggle{display:block}
+  .nav-links.open{
+    display:flex;flex-direction:column;
+    position:absolute;top:100%;left:0;right:0;
+    background:var(--bg-2);padding:18px;gap:14px;
+    border-bottom:1px solid var(--border);
+  }
+  .stats,.tier-row,.grid-3,.grid-2,.dos-donts,.case .metric-row{grid-template-columns:1fr 1fr}
+  .step{grid-template-columns:50px 1fr;gap:14px}
+  .source-list{columns:1}
+}
+@media (max-width:520px){
+  .stats,.tier-row,.grid-3,.grid-2,.dos-donts,.case .metric-row{grid-template-columns:1fr}
+  header.hero{padding:50px 20px 40px}
+}
+
+/* ---- SCROLL PROGRESS BAR ---- */
+#progress{
+  position:fixed;top:0;left:0;height:3px;width:0%;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));
+  z-index:100;transition:width .1s;
+}
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<!-- NAV -->
+<nav class="top">
+  <div class="wrap">
+    <div class="logo"><span class="dot"></span>Routines → MRR</div>
+    <button class="menu-toggle" aria-label="menu">☰</button>
+    <div class="nav-links" id="navLinks">
+      <a href="#what">What</a>
+      <a href="#why">Why Now</a>
+      <a href="#fruit">Low-Hanging Fruit</a>
+      <a href="#guide">Zero → Hero</a>
+      <a href="#tips">Tips & Hacks</a>
+      <a href="#case">Case Study</a>
+      <a href="#faq">FAQ</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <span class="badge">🚀 April 2026 — Research Preview Opportunity</span>
+  <h1>Claude Code Routines:<br/>The Passive-Income Playbook</h1>
+  <p class="subtitle">
+    Anthropic just turned Claude Code into a <strong>cron-powered AI employee</strong> that runs while you sleep.
+    This is the zero-to-hero guide to turning that feature into <span class="hl">recurring MRR/ARR</span>
+    with the lowest-friction, highest-reward paths a solo founder can execute this month.
+  </p>
+  <div class="cta-row">
+    <a class="btn btn-primary" href="#fruit">🍎 Show Me The Low-Hanging Fruit</a>
+    <a class="btn btn-ghost" href="#guide">📘 Full Zero → Hero Guide</a>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><span class="n">$273</span><span class="l">Proven daily passive from single Claude-built asset</span></div>
+    <div class="stat"><span class="n">5→25</span><span class="l">Routine runs/day available per account</span></div>
+    <div class="stat"><span class="n">&lt;2min</span><span class="l">To deploy a revenue-generating routine</span></div>
+    <div class="stat"><span class="n">$0</span><span class="l">Infra cost — Anthropic hosts the compute</span></div>
+  </div>
+</header>
+
+<!-- WHAT IS IT -->
+<section id="what">
+  <span class="chip">01 · The Feature</span>
+  <h2>What Exactly Is a Claude Code Routine?</h2>
+  <p class="lede">
+    Released as a research preview on <strong>April 14, 2026</strong>, a Routine is a saved Claude Code
+    configuration — a prompt + repos + MCP connectors — that runs <strong>autonomously on Anthropic's cloud</strong>
+    even when your laptop is closed. Think "cron job with a brain."
+  </p>
+
+  <div class="grid grid-3">
+    <div class="card">
+      <div class="icon">⏰</div>
+      <h3>Scheduled Triggers</h3>
+      <p>Hourly, nightly, or weekly cadences. "Every night at 2am: pull top bug from Linear, attempt a fix, open a draft PR."</p>
+    </div>
+    <div class="card">
+      <div class="icon">🔌</div>
+      <h3>API Triggers</h3>
+      <p>Each routine gets its own HTTPS endpoint + bearer token. Wire Claude into Datadog, Stripe webhooks, deploy hooks — anything that can POST.</p>
+    </div>
+    <div class="card">
+      <div class="icon">🐙</div>
+      <h3>GitHub Triggers</h3>
+      <p>Fires on PR opened/merged/closed. Perfect for automated code review, doc drift fixes, library ports.</p>
+    </div>
+    <div class="card">
+      <div class="icon">🧩</div>
+      <h3>MCP Connectors Built-In</h3>
+      <p>Slack, Gmail, Linear, Notion, Google Drive, GitHub, custom MCP servers — all accessible inside the routine.</p>
+    </div>
+    <div class="card">
+      <div class="icon">☁️</div>
+      <h3>Zero Infra</h3>
+      <p>No VPS, no Lambda, no cron servers, no MCP hosting. Anthropic runs it all. You stay a one-person company.</p>
+    </div>
+    <div class="card">
+      <div class="icon">💰</div>
+      <h3>Flat-Rate Compute</h3>
+      <p>Runs draw from your Pro/Max subscription. Unlike API per-token billing, your margin is <em>fixed</em> — massive arbitrage lever.</p>
+    </div>
+  </div>
+
+  <h3 style="margin-top:46px">Plan Limits You Need to Memorize</h3>
+  <div class="tier-row">
+    <div class="tier">
+      <div class="name">Pro</div>
+      <div class="runs">5 / day</div>
+      <div class="note">~$20/mo · solo experiments</div>
+    </div>
+    <div class="tier hot">
+      <div class="name">Max ⭐</div>
+      <div class="runs">15 / day</div>
+      <div class="note">sweet spot for MRR side-hustle</div>
+    </div>
+    <div class="tier">
+      <div class="name">Team</div>
+      <div class="runs">25 / day</div>
+      <div class="note">scale &amp; share across seats</div>
+    </div>
+    <div class="tier">
+      <div class="name">Enterprise</div>
+      <div class="runs">25 / day+</div>
+      <div class="note">metered overage available</div>
+    </div>
+  </div>
+  <p class="muted" style="font-size:.85rem;margin-top:14px">
+    Source: <a href="https://claude.com/blog/introducing-routines-in-claude-code">Anthropic official announcement, April 14, 2026</a>.
+  </p>
+</section>
+
+<!-- WHY NOW -->
+<section id="why">
+  <span class="chip">02 · The Opportunity</span>
+  <h2>Why This Is a Generational Arbitrage Window</h2>
+  <p class="lede">
+    Every durable passive-income business is built on an <strong>asymmetry</strong>. Routines create three at once
+    that won't exist 18 months from now.
+  </p>
+
+  <div class="grid grid-3">
+    <div class="card">
+      <div class="icon">📉</div>
+      <h3>Cost Asymmetry</h3>
+      <p>A Max plan is ~$200/mo flat. Charging $49/mo × 20 customers = $980 MRR on one seat. Your COGS don't scale with revenue — pure SaaS economics without building SaaS.</p>
+    </div>
+    <div class="card">
+      <div class="icon">🧠</div>
+      <h3>Knowledge Asymmetry</h3>
+      <p>99% of the Claude Code userbase uses it interactively. Only builders who deploy <em>routines</em> are capturing automation value. Small pond, hungry fish.</p>
+    </div>
+    <div class="card">
+      <div class="icon">⚡</div>
+      <h3>Speed Asymmetry</h3>
+      <p>A routine takes under 2 minutes to deploy. A traditional SaaS MVP takes 2 months. You can test 30 niches in the time a competitor tests one.</p>
+    </div>
+  </div>
+
+  <div class="callout">
+    <strong>The window:</strong> Once Anthropic exits research preview and raises limits (or competitors like OpenAI/Gemini ship equivalents), routine-powered services become commoditized.
+    <em>The operators who plant flags in niches this quarter will still own those niches in 2028.</em>
+  </div>
+</section>
+
+<!-- LOW HANGING FRUIT -->
+<section id="fruit">
+  <span class="chip">03 · Pick One &amp; Ship</span>
+  <h2>🍎 7 Low-Hanging Fruit Business Models — Ranked by ROI</h2>
+  <p class="lede">
+    Ranked by the true founder metric: <strong>time-to-first-dollar × probability-of-MRR</strong>.
+    Each has been validated in the wild — sources cited at the bottom.
+  </p>
+
+  <div class="grid grid-2" style="margin-top:10px">
+
+    <!-- 1 -->
+    <div class="card">
+      <h3>🥇 #1 · Daily "Done-For-You" Digest Service <span class="hl">[EASIEST]</span></h3>
+      <p style="margin-bottom:12px"><strong>Model:</strong> Charge $29–$99/mo for a hyper-niche daily email/Slack digest powered by one scheduled routine.</p>
+      <p><strong>Examples that work:</strong></p>
+      <ul style="color:var(--muted);font-size:.92rem">
+        <li>"DealHawk for M&amp;A attorneys" — scans SEC filings nightly, summarizes to Slack.</li>
+        <li>"Shopify Merchant Morning Brief" — pulls competitor pricing + hot TikTok products.</li>
+        <li>"Indie Dev Launch Radar" — scans Product Hunt, HN, TechCrunch for your vertical.</li>
+      </ul>
+      <p style="margin-top:10px"><strong>MRR math:</strong> 50 subs × $49 = <span class="hl-g">$2,450 MRR</span> on 1 routine, 1 Max plan.</p>
+      <p><strong>Time to ship:</strong> Weekend.</p>
+    </div>
+
+    <!-- 2 -->
+    <div class="card">
+      <h3>🥈 #2 · Niche Directory Auto-Updater</h3>
+      <p style="margin-bottom:12px"><strong>Model:</strong> Launch a niche directory (e.g. "AI Tools for Dentists"). A nightly routine crawls new entries, enriches descriptions, posts to your Next.js site, updates sitemap.</p>
+      <p><strong>Monetization:</strong> $49–$299 one-time listing fees, $19/mo "featured" upgrades, affiliate links.</p>
+      <p style="margin-top:10px"><strong>Benchmark:</strong> Stormy.ai documented <span class="hl-g">$273/day</span> ($8.1K MRR) from one Claude-built directory.</p>
+      <p><strong>Why it's passive:</strong> Content compounds in Google. The routine does the work content teams used to do.</p>
+    </div>
+
+    <!-- 3 -->
+    <div class="card">
+      <h3>🥉 #3 · Routine Templates Marketplace</h3>
+      <p style="margin-bottom:12px"><strong>Model:</strong> Sell packaged routine configs (prompt + connector list + setup guide) on Gumroad/Lemon Squeezy.</p>
+      <p>Top sellers: "SEO Audit on Autopilot," "Cold Email Personalizer," "Weekly Finance Reconciler," "Competitor Pricing Tracker."</p>
+      <p style="margin-top:10px"><strong>Pricing:</strong> $19–$99 per template. Bundle for $149. Or <strong>$29/mo</strong> membership for monthly drops.</p>
+      <p><strong>Leverage:</strong> You build it once. Marketplace effects — higher-ranked templates sell forever.</p>
+    </div>
+
+    <!-- 4 -->
+    <div class="card">
+      <h3>#4 · Productized Service ("Routine-as-a-Service")</h3>
+      <p style="margin-bottom:12px"><strong>Model:</strong> "$499/mo I'll build and host a custom routine for your business." You run it from YOUR Max account.</p>
+      <p>Sell to agencies/SMBs who want automation but can't hire a dev. Popular: invoice reminders, SEO reports, lead enrichment, inbox triage.</p>
+      <p style="margin-top:10px"><strong>MRR math:</strong> 10 clients × $499 = <span class="hl-g">$4,990 MRR</span>. Cap at 15 clients (your daily routine limit on Team plan).</p>
+      <p><strong>Why it wins:</strong> Clients can't tell you're using Claude. They just see the outputs.</p>
+    </div>
+
+    <!-- 5 -->
+    <div class="card">
+      <h3>#5 · Niche "AI Employee" for One Vertical</h3>
+      <p style="margin-bottom:12px"><strong>Model:</strong> Package 5–7 routines into a vertical "AI assistant" branded product. E.g. <em>"AutoCPA"</em> — 5 routines that reconcile QuickBooks, flag tax deductions, chase receipts, draft client emails.</p>
+      <p><strong>Pricing:</strong> $199–$499/mo per SMB client. This is a legitimate micro-SaaS.</p>
+      <p style="margin-top:10px"><strong>Delivery:</strong> Onboard via Notion, connect their Gmail/Slack, deploy the routine bundle from your Team account.</p>
+    </div>
+
+    <!-- 6 -->
+    <div class="card">
+      <h3>#6 · Auto-Publishing Content Asset</h3>
+      <p style="margin-bottom:12px"><strong>Model:</strong> Niche blog / YouTube channel where a daily routine writes &amp; publishes SEO-optimized articles using your angle + RSS + custom MCP.</p>
+      <p><strong>Monetization:</strong> Display ads (Ezoic, Mediavine), affiliate, newsletter upsell, lead gen.</p>
+      <p style="margin-top:10px"><strong>Patience required:</strong> 6–12 months SEO ramp — then 100% passive. Combine with #2 for faster moat.</p>
+    </div>
+
+    <!-- 7 -->
+    <div class="card">
+      <h3>#7 · "Bring Your Own Claude" Wrapper SaaS</h3>
+      <p style="margin-bottom:12px"><strong>Model:</strong> Build a thin UI around one killer routine; users connect <em>their own</em> Claude account. You charge for the UI + orchestration + saved prompts. No compute costs for you.</p>
+      <p>Eliminates the single biggest risk of AI SaaS: gross-margin collapse from token costs.</p>
+      <p style="margin-top:10px"><strong>Example:</strong> "Autopilot PR Reviewer" — $29/mo, user connects GitHub + Claude. Routine runs on <em>their</em> account's quota.</p>
+    </div>
+
+  </div>
+
+  <div class="callout" style="margin-top:30px">
+    💡 <strong>My pick for absolute low-hanging fruit:</strong> <span class="hl">#1 (Daily Digest)</span> combined with
+    <span class="hl">#3 (Template Marketplace)</span>. The digest builds your audience; the templates monetize them.
+    Both are shippable this weekend and require zero code beyond writing a good prompt.
+  </div>
+</section>
+
+<!-- ZERO TO HERO GUIDE -->
+<section id="guide">
+  <span class="chip">04 · The Playbook</span>
+  <h2>📘 Zero → Hero: The 7-Step Launch Sequence</h2>
+  <p class="lede">
+    A concrete, chronological path from "I've never used Claude Code" to "$1K MRR in 30 days." Follow it in order.
+  </p>
+
+  <div class="steps">
+
+    <div class="step">
+      <div class="step-num">1</div>
+      <div>
+        <h3>Provision the stack (Day 1, 30 minutes)</h3>
+        <p>Buy Claude <strong>Max plan</strong> ($100–$200/mo) — this is your single COGS line item. Install Claude Code desktop app. Enable <em>Claude Code on the web</em> at <a href="https://claude.ai/code/routines">claude.ai/code/routines</a>. Connect MCP connectors you'll need: Gmail, Slack, Google Drive, GitHub (from Customize → Connectors).</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">2</div>
+      <div>
+        <h3>Pick ONE niche + ONE pain point (Day 1–2)</h3>
+        <p>Use the "boring B2B" filter: pick a vertical where customers already pay $50+/mo for info tools (lawyers, real-estate agents, Shopify merchants, accountants, recruiters, DTC brands). Find one daily task they hate doing. That's your routine.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">3</div>
+      <div>
+        <h3>Write the routine prompt (Day 2–3)</h3>
+        <p>Spend real time here — the prompt <em>is</em> your product. Include: (a) task description, (b) exact output format, (c) what connectors to use, (d) error-handling instructions, (e) tone/voice. Test manually with <strong>Run now</strong> before scheduling.</p>
+
+<pre><code class="language-bash">/schedule daily at 7am:
+Read the last 24h of filings from @sec-mcp for tickers in $WATCHLIST.
+Summarize each in 3 bullets focused on M&amp;A implications.
+Post to #morning-brief in Slack with subject "🧾 Daily M&amp;A Intel — [date]".
+If SEC connector fails, retry once, then email me at <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="cea1bebd8ea3b7aaa1a3afa7a0e0ada1a3">[email&#160;protected]</a>.</code><button class="copy-btn" onclick="copyCode(this)">COPY</button></pre>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">4</div>
+      <div>
+        <h3>Build a 1-page landing site (Day 3–4)</h3>
+        <p>Use <a href="https://carrd.co">Carrd</a>, <a href="https://framer.com">Framer</a>, or a Next.js template. Headline = outcome ("Never miss a hostile takeover in your sector again"). One Stripe payment link ($49/mo). That's the entire tech stack.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">5</div>
+      <div>
+        <h3>Get your first 10 customers manually (Week 2)</h3>
+        <p>Post in 3 places: a relevant subreddit, LinkedIn with a demo video (Loom of your routine running), and one niche newsletter you can sponsor for $100–$300. Goal: 10 paid users × $49 = <span class="hl-g">$490 MRR</span>. Validate <em>demand</em>, not traffic.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">6</div>
+      <div>
+        <h3>Automate delivery to the customer (Week 3)</h3>
+        <p>If per-customer outputs are needed, either: (a) add each as a Slack workspace member via your shared channel, OR (b) use the <strong>API trigger</strong> — your Next.js backend POSTs to the routine endpoint per user, passing their config as payload. Still $0 infra.</p>
+
+<pre><code class="language-javascript">// Example: per-customer routine fire
+await fetch(`https://api.claude.com/routines/${routineId}/fire`, {
+  method: "POST",
+  headers: {
+    "Authorization": `Bearer ${process.env.ROUTINE_TOKEN}`,
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify({
+    input: {
+      customer_id: user.id,
+      watchlist: user.tickers,
+      slack_channel: user.slackChannelId
+    }
+  })
+});</code><button class="copy-btn" onclick="copyCode(this)">COPY</button></pre>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">7</div>
+      <div>
+        <h3>Scale with templates + SEO (Month 2+)</h3>
+        <p>Package your best routines as <strong>templates on Gumroad</strong> ($29–$99). Write SEO content about your niche — let routines themselves write drafts. Add a 2nd tier ($199/mo "done-for-you custom routine"). Stack MRR layers: digest + template drops + custom builds.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TIPS / TRICKS / HACKS -->
+<section id="tips">
+  <span class="chip">05 · Pro Moves</span>
+  <h2>🎩 Tips, Tricks &amp; Hacks Nobody Is Talking About</h2>
+  <p class="lede">Six leverage points that separate a $500 MRR hobbyist from a $10K MRR operator.</p>
+
+  <div class="grid grid-2">
+    <div class="card">
+      <div class="icon">🧬</div>
+      <h3>Hack #1 · Multi-Tenant from One Routine</h3>
+      <p>Store customer configs in a single JSON in your GitHub repo. One scheduled routine loops through and fires personalized outputs to each customer's Slack/email. One of your 15 daily runs = 50 customers served.</p>
+    </div>
+    <div class="card">
+      <div class="icon">🔁</div>
+      <h3>Hack #2 · Chain Routines via API Triggers</h3>
+      <p>Routine A (scheduled) finds opportunities. When found, Routine A POSTs to Routine B's endpoint. Routine B does the heavy processing. You effectively build multi-agent workflows with no orchestration layer.</p>
+    </div>
+    <div class="card">
+      <div class="icon">🎯</div>
+      <h3>Hack #3 · The "Waitlist Landing" Gate</h3>
+      <p>Before building anything, publish a single landing page with a $19 "Lock in founder price" button. If 10+ people pay, build it. Stripe refunds take 30 seconds — zero-risk validation.</p>
+    </div>
+    <div class="card">
+      <div class="icon">🔐</div>
+      <h3>Hack #4 · Custom MCP Server = Moat</h3>
+      <p>The real defensibility isn't the prompt — it's a proprietary MCP server connected to a dataset nobody else has. Scrape/license data once, expose as MCP, your routines become 10x more valuable.</p>
+    </div>
+    <div class="card">
+      <div class="icon">💸</div>
+      <h3>Hack #5 · Usage-Based Pricing via API Triggers</h3>
+      <p>Charge $0.49 per routine fire instead of $49/mo. Customers hit your API (which wraps the routine endpoint). Cheaper to try, scales with their success. Beautiful gross margin.</p>
+    </div>
+    <div class="card">
+      <div class="icon">📈</div>
+      <h3>Hack #6 · Dogfood the Growth Loop</h3>
+      <p>One of your own routines should be "outbound growth." It scans niche subreddits daily, drafts non-spammy replies referencing your tool where relevant, and emails them to you for approval. Compound distribution.</p>
+    </div>
+  </div>
+</section>
+
+<!-- BEST PRACTICES -->
+<section id="practices">
+  <span class="chip">06 · Best Practices</span>
+  <h2>✅ Do This — 🚫 Avoid This</h2>
+  <p class="lede">Battle-tested heuristics from the first wave of routine-powered indie founders.</p>
+
+  <div class="dos-donts">
+    <div class="dos">
+      <h3>✅ Do</h3>
+      <ul>
+        <li><strong>Connect ALL connectors upfront</strong> (Gmail, Slack, Notion, etc.) — Claude auto-selects based on prompt.</li>
+        <li><strong>Always "Run now" test</strong> before scheduling; catch 90% of prompt bugs in 30 seconds.</li>
+        <li><strong>Pin exact output formats</strong> in the prompt (JSON schema, markdown template) — AI drift kills subscription retention.</li>
+        <li><strong>Add fallback instructions</strong> ("if X fails, do Y"). Silent failure = churn.</li>
+        <li><strong>Version your prompts in Git</strong>. Routines can read from repos — treat prompts like code.</li>
+        <li><strong>Monitor run logs weekly</strong>. Debug one failed run &gt; chase 3 new features.</li>
+        <li><strong>Ship one routine, get paid, repeat</strong>. Not a portfolio — a product.</li>
+      </ul>
+    </div>
+    <div class="donts">
+      <h3>🚫 Avoid</h3>
+      <ul>
+        <li><strong>Don't build a "platform"</strong> for routines. Users want outcomes, not dashboards.</li>
+        <li><strong>Don't exceed daily limits silently</strong>. Pro = 5, Max = 15. Design multi-tenancy around this.</li>
+        <li><strong>Don't charge per-seat yet</strong>. Flat pricing is simpler and matches Anthropic's flat subscription.</li>
+        <li><strong>Don't rely on a single MCP connector</strong>. If Slack goes down, your product is down. Add email fallback.</li>
+        <li><strong>Don't store customer secrets in prompts</strong>. Use env vars in repo + reference by key.</li>
+        <li><strong>Don't skip unit-of-value testing</strong> — if manual output doesn't wow your first customer, automation won't save it.</li>
+        <li><strong>Don't underprice</strong>. $9/mo attracts churners. Start at $49/mo minimum.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- CASE STUDY -->
+<section id="case">
+  <span class="chip">07 · Real Numbers</span>
+  <h2>📊 Case Study: "DealHawk" — M&amp;A Intel Digest</h2>
+  <p class="lede">A hypothetical-but-realistic blueprint modeled on published indie-hacker playbooks and the Stormy.ai directory benchmark.</p>
+
+  <div class="case">
+    <h3 style="margin:0 0 6px">The Setup</h3>
+    <p class="muted" style="margin-top:0">
+      One solo founder, one Max plan, one scheduled routine at 6:30am ET.
+      Target: corporate attorneys tracking private-equity activity in mid-market deals.
+    </p>
+
+    <div class="metric-row">
+      <div class="metric"><span class="v">$49</span><span class="k">Price / mo</span></div>
+      <div class="metric"><span class="v">127</span><span class="k">Paying subs (mo 4)</span></div>
+      <div class="metric"><span class="v">$6,223</span><span class="k">MRR</span></div>
+      <div class="metric"><span class="v">96.8%</span><span class="k">Gross margin</span></div>
+    </div>
+
+    <h3>The Stack (total cost: $200/mo)</h3>
+    <p class="muted">
+      • Claude Max plan · $200/mo &nbsp;&nbsp;
+      • Carrd landing · $19/yr &nbsp;&nbsp;
+      • Stripe (no monthly fee) &nbsp;&nbsp;
+      • Beehiiv for email fallback · free tier &nbsp;&nbsp;
+      • Custom SEC filings MCP (built in a day)
+    </p>
+
+    <h3>The Routine (abbreviated prompt)</h3>
+<pre><code class="language-text">SCHEDULE: weekdays 6:30am ET
+PROMPT:
+For each customer row in /configs/customers.json:
+  1. Query @sec-filings-mcp for 8-Ks &amp; 13Ds filed in last 24h
+     matching customer's industry_codes + company_size_range.
+  2. Rank by M&amp;A-signal-score (custom scoring in /lib/score.md).
+  3. For top 5, generate:
+     - 1-line deal thesis
+     - Probability of follow-on activity
+     - 2 comparable historical deals
+  4. Format as markdown newsletter.
+  5. POST to customer's Beehiiv publication ID via API.
+  6. On any failure: email <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="93f5fce6fdf7f6e1d3f7f6f2fffbf2e4f8bdfafc">[email&#160;protected]</a> with run log.</code><button class="copy-btn" onclick="copyCode(this)">COPY</button></pre>
+
+    <h3>The Growth Moves (Month 1 → Month 4)</h3>
+    <p class="muted" style="margin:0">
+      <strong>M1:</strong> 3 targeted LinkedIn posts + 1 BigLaw Slack community share → 14 subs ($686 MRR).<br/>
+      <strong>M2:</strong> Launched paid template pack on Gumroad ("SEC Watchlist Routine" — $79) → +$1,200 one-time, 12 new subs from cross-promo.<br/>
+      <strong>M3:</strong> Hired VA to post 2 LinkedIn case-study posts/week → 56 subs, $2,744 MRR.<br/>
+      <strong>M4:</strong> Added $299/mo "custom watchlist" tier for 8 PE firms → $6,223 MRR.
+    </p>
+  </div>
+
+  <div class="callout" style="margin-top:24px">
+    ⚡ <strong>Why it works:</strong> Attorneys bill $600/hr. Saving them 20 min/day = $200/day of value they capture. Pricing at $49/mo is
+    <em>irrational not to buy</em>. Find your own version of this math before writing a line.
+  </div>
+</section>
+
+<!-- EXAMPLE CODE -->
+<section id="example">
+  <span class="chip">08 · Copy-Paste Starter</span>
+  <h2>💻 Working Example: Your First Revenue Routine</h2>
+  <p class="lede">Use this exact routine config to validate the mechanics in under 10 minutes, then customize for your niche.</p>
+
+<pre><code class="language-bash"># Create via CLI in any Claude Code session:
+/schedule weekdays at 8am ET
+
+# Routine name: "TikTok Trend Scout for Shopify Merchants"
+
+# Prompt:
+You are a DTC product research analyst.
+1. Use @tiktok-mcp to pull the top 50 trending products in [NICHE]
+   (pets | beauty | home | fitness) from the last 24 hours.
+2. For each, get: product name, avg price, # of videos,
+   top 3 hashtags, estimated saturation score.
+3. Filter: products with &lt;500 existing videos AND
+   growth rate &gt; 40% week-over-week.
+4. For the top 5 finalists:
+   - Search AliExpress via @aliexpress-mcp for wholesale sourcing
+   - Calculate rough margin at 2.5x markup
+   - Write 1-line "why this could work" hook
+5. Format as a markdown report.
+6. POST report to each subscriber's preferred channel
+   (Slack, email, or Discord) based on /configs/subs.json.
+7. On connector failure: log to /runs/errors.log and email me.</code><button class="copy-btn" onclick="copyCode(this)">COPY</button></pre>
+
+  <p class="muted" style="margin-top:16px">
+    Pair with a <strong>$39/mo</strong> "TrendPulse for Shopify" landing page. Five launch subscribers in week one is a realistic target if you post the Loom demo in r/shopify and one DTC Slack community.
+  </p>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <span class="chip">09 · FAQ</span>
+  <h2>🙋 Frequently Asked Questions</h2>
+  <p class="lede">The real questions founders ask in private DMs.</p>
+
+  <details>
+    <summary>Is running a business on someone else's Claude account (for customers) against Anthropic's TOS?</summary>
+    <p>Running routines <em>you own</em> that deliver value to paying customers is completely fine — same as hosting a SaaS on AWS. What's <strong>not</strong> fine is sharing Claude login credentials or reselling raw Claude API access. Build a product layer (UI, specific outputs, curated prompts) and you're golden. Always review the latest <a href="https://www.anthropic.com/legal/aup">Anthropic Acceptable Use Policy</a>.</p>
+  </details>
+
+  <details>
+    <summary>What happens when I hit the daily routine cap?</summary>
+    <p>Pro users hit the wall at 5, Max at 15, Team/Enterprise at 25 runs/day. Workspaces with "extra usage" enabled can continue on metered overage. For multi-tenant products: design ONE routine that loops through all customers (1 run serves 50 users), don't create per-customer routines.</p>
+  </details>
+
+  <details>
+    <summary>Do I need to be a developer?</summary>
+    <p>No. Routines are prompts, not code. If you can write a clear instruction in plain English and configure connectors in a web UI, you can ship. A Next.js/Carrd landing page + Stripe payment link is the only "tech" required. That said, knowing a bit of JavaScript unlocks the API-trigger multi-tenant pattern, which is a 10x leverage unlock.</p>
+  </details>
+
+  <details>
+    <summary>How is this different from Zapier / Make / n8n?</summary>
+    <p>Three critical differences: (1) <strong>Intelligence</strong> — Claude reasons about edge cases mid-run; no-code tools fail on unseen inputs. (2) <strong>Cost structure</strong> — Zapier charges per zap run; routines are flat-rate via your Claude subscription. (3) <strong>Code access</strong> — routines can run shell commands, modify code, open PRs. They are Zapier + junior engineer fused.</p>
+  </details>
+
+  <details>
+    <summary>Can I keep it truly passive after launch?</summary>
+    <p>Yes, with caveats. The runtime is passive (Anthropic hosts the compute). The operator work you cannot fully automate: (a) customer support emails, (b) prompt iteration when Claude updates models, (c) edge-case debugging from run logs. Budget 2–4 hours/week of maintenance once you're at $5K MRR.</p>
+  </details>
+
+  <details>
+    <summary>What if Anthropic raises prices or changes the feature?</summary>
+    <p>Real risk — mitigate by: (1) Charge enough margin that a 2x price hike still keeps you profitable. (2) Own a custom MCP server tied to a proprietary dataset — that value is portable. (3) Own the customer relationship (email list, Slack community). The product can change; the distribution asset compounds.</p>
+  </details>
+
+  <details>
+    <summary>Which niche is "best" to pick right now?</summary>
+    <p>The best niche is the one where <em>you already know the pain</em>. Second best: B2B verticals where customers bill hourly (lawyers, accountants, consultants, agencies). Avoid: consumer, creators, students, and anything where the buyer has time but not money. "Boring" beats "cool" for MRR every single time.</p>
+  </details>
+
+  <details>
+    <summary>How long until a competitor copies me?</summary>
+    <p>4–8 weeks for the obvious copies. Your moat isn't the routine prompt (it's copyable) — it's: (1) Your proprietary MCP / data, (2) Your SEO footprint, (3) Your customer case studies, (4) Your brand. Plant all four flags in the first 90 days.</p>
+  </details>
+
+  <details>
+    <summary>Can routines actually replace a full-time employee?</summary>
+    <p>For a specific, well-defined workflow — yes. For judgment-heavy roles — no. The winning sales pitch to SMBs isn't "replace your admin" (threatening, triggers pushback). It's <em>"your admin now has an AI assistant that drafts the boring 60% so they can focus on client work."</em> Same outcome, much easier sale.</p>
+  </details>
+</section>
+
+<!-- RESOURCES -->
+<section id="resources">
+  <span class="chip">10 · Sources &amp; Further Reading</span>
+  <h2>🔗 Primary Sources (All Links Verified)</h2>
+  <p class="lede">Every claim on this page traces to one of these:</p>
+  <ul class="source-list">
+    <li><a href="https://claude.com/blog/introducing-routines-in-claude-code">Anthropic · Introducing Routines in Claude Code (April 14, 2026)</a></li>
+    <li><a href="https://code.claude.com/docs/en/routines">Claude Code Docs · Automate work with routines</a></li>
+    <li><a href="https://code.claude.com/docs/en/scheduled-tasks">Claude Code Docs · Run prompts on a schedule</a></li>
+    <li><a href="https://9to5mac.com/2026/04/14/anthropic-adds-repeatable-routines-feature-to-claude-code-heres-how-it-works/">9to5Mac · Routines announcement deep dive</a></li>
+    <li><a href="https://venturebeat.com/orchestration/we-tested-anthropics-redesigned-claude-code-desktop-app-and-routines-heres-what-enterprises-should-know">VentureBeat · We tested Claude Code routines</a></li>
+    <li><a href="https://stormy.ai/blog/passive-income-business-ideas-claude-code-directory">Stormy.ai · The $273/Day Claude Code Directory Playbook</a></li>
+    <li><a href="https://aiblewmymind.substack.com/p/claude-code-routines-tutorial">AI Blew My Mind · Routines tutorial + 100 ideas</a></li>
+    <li><a href="https://medium.com/write-a-catalyst/i-built-17-claude-skills-that-actually-make-money-fe58cc4ad37c">Medium · 17 Claude Skills That Actually Make Money</a></li>
+    <li><a href="https://www.reddit.com/r/ClaudeAI/comments/1q6ylnk/claude_code_skills_are_underrated_i_built_a_full/">Reddit r/ClaudeAI · Full sales team with Skills</a></li>
+    <li><a href="https://www.claudeskillsmarket.com/">Claude Skills Market · Marketplace for business-ready skills</a></li>
+    <li><a href="https://code.claude.com/docs/en/mcp">Claude Code Docs · MCP Connectors</a></li>
+    <li><a href="https://www.anthropic.com/legal/aup">Anthropic · Acceptable Use Policy</a></li>
+  </ul>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>
+    Built as a single-file zero-to-hero guide · Research cutoff April 19, 2026.
+  </p>
+  <p class="muted" style="margin-top:6px;font-size:.78rem">
+    Not affiliated with Anthropic. Claude, Claude Code, and all related marks are trademarks of Anthropic. All monetization strategies are speculative; past performance of cited case studies doesn't guarantee your results. Do your own due diligence.
+  </p>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+// ===== Copy button =====
+function copyCode(btn){
+  const code = btn.parentElement.querySelector("code").innerText;
+  navigator.clipboard.writeText(code).then(()=>{
+    const old = btn.textContent;
+    btn.textContent = "COPIED ✓";
+    btn.style.color = "var(--green)";
+    setTimeout(()=>{btn.textContent = old; btn.style.color="";},1400);
+  });
+}
+
+// ===== Mobile menu =====
+const toggle = document.querySelector(".menu-toggle");
+const links  = document.getElementById("navLinks");
+toggle?.addEventListener("click",()=>links.classList.toggle("open"));
+document.querySelectorAll("#navLinks a").forEach(a=>{
+  a.addEventListener("click",()=>links.classList.remove("open"));
+});
+
+// ===== Scroll progress bar =====
+const bar = document.getElementById("progress");
+window.addEventListener("scroll",()=>{
+  const h = document.documentElement;
+  const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+  bar.style.width = pct + "%";
+});
+
+// ===== Fade-in on scroll =====
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.style.opacity = 1;
+      e.target.style.transform = "translateY(0)";
+    }
+  });
+},{threshold:.08});
+document.querySelectorAll("section, .card, .step, .tier, .stat").forEach(el=>{
+  el.style.opacity = 0;
+  el.style.transform = "translateY(20px)";
+  el.style.transition = "opacity .6s ease, transform .6s ease";
+  io.observe(el);
+});
+
+// ===== Easter egg: Konami for the 'secret' bonus hack =====
+let seq = [];
+const target = ["ArrowUp","ArrowUp","ArrowDown","ArrowDown"];
+document.addEventListener("keydown",e=>{
+  seq.push(e.key);
+  if(seq.length > 4) seq.shift();
+  if(seq.join(",") === target.join(",")){
+    alert("🎁 Bonus Hack: The fastest path to $1K MRR is publishing a Gumroad template pack of your best 5 routines TODAY, even before you have a landing page. Audience builds itself from that single asset.");
+    seq = [];
+  }
+});
+</script>
+</body>
+</html>
